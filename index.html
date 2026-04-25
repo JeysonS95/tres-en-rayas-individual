@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tres en Raya 🇩🇴 Quisqueya Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0b0c1a;
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: linear-gradient(160deg,
+        rgba(0,45,114,.55) 0%,
+        rgba(0,45,114,.55) 42%,
+        rgba(206,17,38,.55) 42%,
+        rgba(206,17,38,.55) 58%,
+        rgba(0,45,114,.55) 58%);
+      z-index: 0;
+    }
+
+    .app::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255,255,255,.6) 1px, transparent 1px),
+        radial-gradient(circle, rgba(255,255,255,.4) 1px, transparent 1px);
+      background-size: 120px 120px, 80px 80px, 50px 50px;
+      background-position: 0 0, 30px 40px, 15px 20px;
+      z-index: 0;
+      opacity: .35;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative; z-index: 1;
+      background: rgba(5,8,28,.82);
+      border: 2px solid rgba(255,255,255,.12);
+      border-radius: 28px;
+      padding: 2.4rem 2rem;
+      max-width: 480px;
+      width: 100%;
+      backdrop-filter: blur(18px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.06),
+        0 24px 80px rgba(0,0,0,.7),
+        inset 0 1px 0 rgba(255,255,255,.1);
+    }
+
+    .header { text-align: center; margin-bottom: 1.4rem; }
+
+    .flag-strip {
+      display: flex; height: 6px; border-radius: 99px; overflow: hidden;
+      margin-bottom: .9rem;
+      box-shadow: 0 0 12px rgba(206,17,38,.6);
+    }
+    .flag-strip span { flex: 1; }
+    .flag-blue  { background: #002D72; }
+    .flag-red   { background: #CE1126; }
+
+    .title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.2rem, 8vw, 3.2rem);
+      letter-spacing: .08em;
+      background: linear-gradient(135deg, #ffffff 30%, #ffcc00 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+    .subtitle {
+      color: rgba(255,255,255,.45);
+      font-size: .8rem;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      margin-top: .25rem;
+    }
+
+    .scores { display: flex; gap: .8rem; margin-bottom: 1.3rem; }
+    .score-box {
+      flex: 1; padding: .7rem .6rem; border-radius: 14px;
+      text-align: center;
+      border: 1.5px solid rgba(255,255,255,.08);
+      transition: all .3s;
+    }
+    .score-box.active-x { border-color: #002D72; background: rgba(0,45,114,.35); box-shadow: 0 0 18px rgba(0,45,114,.5); }
+    .score-box.active-o { border-color: #CE1126; background: rgba(206,17,38,.25); box-shadow: 0 0 18px rgba(206,17,38,.4); }
+    .score-box.tie-box  { border-color: rgba(255,204,0,.4); background: rgba(255,204,0,.08); }
+    .score-label { font-size: .65rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.4); margin-bottom: .2rem; }
+    .score-symbol { font-size: 1.4rem; line-height: 1; }
+    .score-name { font-size: .78rem; font-weight: 800; color: #fff; margin: .15rem 0; }
+    .score-num { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: #ffcc00; line-height: 1; }
+
+    .status {
+      text-align: center; margin-bottom: 1.2rem;
+      min-height: 1.8rem;
+      font-size: .9rem; font-weight: 700;
+      color: rgba(255,255,255,.85);
+    }
+    .turn-indicator { display: inline-flex; align-items: center; gap: .4rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; animation: pulse 1.2s infinite; }
+    .dot-x { background: #4d9eff; }
+    .dot-o { background: #ff6b6b; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+
+    .board {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-bottom: 1.3rem;
+    }
+    .cell {
+      aspect-ratio: 1;
+      background: rgba(255,255,255,.05);
+      border: 1.5px solid rgba(255,255,255,.1);
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: clamp(1.8rem, 7vw, 2.6rem);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s, transform .15s, border-color .2s;
+      position: relative;
+      user-select: none;
+    }
+    .cell:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); transform: scale(1.04); }
+    .cell.filled { cursor: default; }
+    .cell.filled:hover { transform: none; }
+    .cell.x-cell { border-color: rgba(0,100,255,.45); background: rgba(0,45,114,.25); }
+    .cell.o-cell { border-color: rgba(206,17,38,.45); background: rgba(206,17,38,.18); }
+    .cell.winning-cell {
+      animation: winner-glow .7s ease-in-out infinite alternate;
+      border-color: #ffcc00 !important;
+      background: rgba(255,204,0,.18) !important;
+    }
+    @keyframes winner-glow {
+      from { box-shadow: 0 0 12px rgba(255,204,0,.4); }
+      to   { box-shadow: 0 0 28px rgba(255,204,0,.9), inset 0 0 10px rgba(255,204,0,.15); }
+    }
+    .cell-inner { animation: pop-in .2s cubic-bezier(.36,.07,.19,.97) both; display:block; }
+    @keyframes pop-in {
+      0%  { transform: scale(0) rotate(-15deg); opacity: 0; }
+      80% { transform: scale(1.2) rotate(3deg); }
+      100%{ transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    .board-wrap { position: relative; }
+    .win-overlay {
+      position: absolute; inset: 0; border-radius: 14px;
+      background: rgba(5,8,28,.92);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 1.5rem;
+      z-index: 10; gap: .6rem;
+      animation: fade-in .4s ease;
+    }
+    @keyframes fade-in { from{opacity:0;transform:scale(.94)} to{opacity:1;transform:scale(1)} }
+    .win-emoji { font-size: 3.5rem; animation: bounce .6s ease infinite alternate; }
+    @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-10px)} }
+    .win-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.6rem, 6vw, 2.4rem);
+      background: linear-gradient(135deg, #ffcc00, #ff6b6b);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: .06em;
+    }
+    .win-msg { font-size: .9rem; color: rgba(255,255,255,.7); max-width: 280px; line-height: 1.5; }
+
+    .btn-row { display: flex; gap: .7rem; margin-top: 1rem; }
+    .btn {
+      flex: 1; padding: .75rem 1rem;
+      border: none; border-radius: 12px;
+      font-family: 'Nunito', sans-serif; font-weight: 800;
+      font-size: .88rem; cursor: pointer;
+      transition: transform .15s, filter .15s;
+      letter-spacing: .04em;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.12); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: linear-gradient(135deg, #002D72, #0050c8); color: #fff; box-shadow: 0 4px 20px rgba(0,45,114,.5); }
+    .btn-danger  { background: linear-gradient(135deg, #CE1126, #ff2244); color: #fff; box-shadow: 0 4px 20px rgba(206,17,38,.4); }
+
+    .history-section { margin-top: 1.2rem; }
+    .history-toggle {
+      background: none; border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.5); font-family: 'Nunito', sans-serif;
+      font-size: .75rem; letter-spacing: .1em; text-transform: uppercase;
+      padding: .4rem .9rem; border-radius: 8px; cursor: pointer;
+      width: 100%; transition: all .2s;
+    }
+    .history-toggle:hover { border-color: rgba(255,255,255,.3); color: rgba(255,255,255,.8); }
+    .history-list {
+      margin-top: .7rem; max-height: 160px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: .4rem;
+    }
+    .history-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,.04); border-radius: 8px;
+      padding: .4rem .7rem; font-size: .78rem; color: rgba(255,255,255,.6);
+    }
+    .history-item .hi-time { font-weight: 800; color: #ffcc00; }
+
+    .footer { margin-top: 1rem; text-align: center; font-size: .7rem; color: rgba(255,255,255,.2); letter-spacing: .08em; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const WINNING_COMBOS = [
+      [0,1,2],[3,4,5],[6,7,8],
+      [0,3,6],[1,4,7],[2,5,8],
+      [0,4,8],[2,4,6]
+    ];
+
+    function checkWinner(board) {
+      for (const [a,b,c] of WINNING_COMBOS) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c])
+          return { winner: board[a], line: [a,b,c] };
+      }
+      return null;
+    }
+
+    const SYMBOLS = { X: "⚔️", O: "🌴" };
+    const NAMES   = { X: "Taíno", O: "Caribe" };
+    const MSGS    = {
+      X: "¡Ay, bendito! ¡Los Taínos ganaron, wepa! 🎉",
+      O: "¡Fuego, fuego! ¡Los Caribes son los campeones! 🔥",
+      draw: "¡Empate! Más difícil que el tráfico en el 27 de Febrero 😂"
+    };
+
+    function App() {
+      const [board, setBoard]         = useState(Array(9).fill(null));
+      const [isXTurn, setIsXTurn]     = useState(true);
+      const [scores, setScores]       = useState({ X: 0, O: 0, ties: 0 });
+      const [history, setHistory]     = useState([]);
+      const [showHistory, setShowH]   = useState(false);
+      const [gameOver, setGameOver]   = useState(false);
+      const [result, setResult]       = useState(null);
+
+      // Cargar localStorage al iniciar
+      useEffect(() => {
+        try {
+          const s = localStorage.getItem("rd_scores");
+          if (s) setScores(JSON.parse(s));
+          const h = localStorage.getItem("rd_history");
+          if (h) setHistory(JSON.parse(h));
+        } catch(e) {}
+      }, []);
+
+      // Guardar puntajes
+      useEffect(() => {
+        localStorage.setItem("rd_scores", JSON.stringify(scores));
+      }, [scores]);
+
+      // Guardar historial
+      useEffect(() => {
+        localStorage.setItem("rd_history", JSON.stringify(history));
+      }, [history]);
+
+      function handleClick(idx) {
+        if (board[idx] || gameOver) return;
+        const newBoard = [...board];
+        const sym = isXTurn ? "X" : "O";
+        newBoard[idx] = sym;
+        setBoard(newBoard);
+
+        const win = checkWinner(newBoard);
+        if (win) {
+          setResult(win); setGameOver(true);
+          setScores(prev => ({ ...prev, [win.winner]: prev[win.winner] + 1 }));
+          recordHistory(win.winner);
+        } else if (newBoard.every(Boolean)) {
+          setResult("draw"); setGameOver(true);
+          setScores(prev => ({ ...prev, ties: prev.ties + 1 }));
+          recordHistory("draw");
+        } else {
+          setIsXTurn(!isXTurn);
+        }
+      }
+
+      function recordHistory(winner) {
+        const entry = {
+          id: Date.now(), winner,
+          time: new Date().toLocaleTimeString("es-DO", { hour:"2-digit", minute:"2-digit" })
+        };
+        setHistory(prev => [entry, ...prev].slice(0, 20));
+      }
+
+      function restart() {
+        setBoard(Array(9).fill(null));
+        setIsXTurn(true); setGameOver(false); setResult(null);
+      }
+
+      function resetAll() {
+        restart();
+        setScores({ X: 0, O: 0, ties: 0 });
+        setHistory([]);
+      }
+
+      const winLine = result && result !== "draw" ? result.line : [];
+      const cur = isXTurn ? "X" : "O";
+
+      let overlayEmoji = "", overlayTitle = "", overlayMsg = "";
+      if (result) {
+        if (result === "draw") {
+          overlayEmoji = "🤝"; overlayTitle = "¡EMPATE!"; overlayMsg = MSGS.draw;
+        } else {
+          overlayEmoji = SYMBOLS[result.winner];
+          overlayTitle = `¡${NAMES[result.winner].toUpperCase()} GANA!`;
+          overlayMsg = MSGS[result.winner];
+        }
+      }
+
+      return (
+        <div className="app">
+          <div className="card">
+
+            {/* Header */}
+            <div className="header">
+              <div className="flag-strip">
+                <span className="flag-blue" />
+                <span className="flag-red" />
+                <span className="flag-blue" />
+              </div>
+              <div className="title">TRES EN RAYA</div>
+              <div className="subtitle">🇩🇴 Quisqueya Edition 🇩🇴</div>
+            </div>
+
+            {/* Marcador */}
+            <div className="scores">
+              <div className={`score-box ${!gameOver && isXTurn ? "active-x" : ""}`}>
+                <div className="score-label">Jugador 1</div>
+                <div className="score-symbol">{SYMBOLS.X}</div>
+                <div className="score-name">{NAMES.X}</div>
+                <div className="score-num">{scores.X}</div>
+              </div>
+              <div className="score-box tie-box">
+                <div className="score-label">Empates</div>
+                <div className="score-symbol">🤝</div>
+                <div className="score-name">Tablas</div>
+                <div className="score-num">{scores.ties}</div>
+              </div>
+              <div className={`score-box ${!gameOver && !isXTurn ? "active-o" : ""}`}>
+                <div className="score-label">Jugador 2</div>
+                <div className="score-symbol">{SYMBOLS.O}</div>
+                <div className="score-name">{NAMES.O}</div>
+                <div className="score-num">{scores.O}</div>
+              </div>
+            </div>
+
+            {/* Status turno */}
+            <div className="status">
+              {!gameOver && (
+                <div className="turn-indicator">
+                  <span className={`dot dot-${cur.toLowerCase()}`} />
+                  <span style={{ color: isXTurn ? "#4d9eff" : "#ff6b6b" }}>
+                    Turno de {NAMES[cur]} {SYMBOLS[cur]}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Tablero */}
+            <div className="board-wrap">
+              <div className="board">
+                {board.map((val, i) => (
+                  <button
+                    key={i}
+                    className={[
+                      "cell",
+                      val ? "filled" : "",
+                      val === "X" ? "x-cell" : val === "O" ? "o-cell" : "",
+                      winLine.includes(i) ? "winning-cell" : ""
+                    ].filter(Boolean).join(" ")}
+                    onClick={() => handleClick(i)}
+                  >
+                    {val && <span className="cell-inner">{SYMBOLS[val]}</span>}
+                  </button>
+                ))}
+              </div>
+
+              {/* Overlay ganador */}
+              {gameOver && (
+                <div className="win-overlay">
+                  <div className="win-emoji">{overlayEmoji}</div>
+                  <div className="win-title">{overlayTitle}</div>
+                  <div className="win-msg">{overlayMsg}</div>
+                </div>
+              )}
+            </div>
+
+            {/* Botones */}
+            <div className="btn-row">
+              <button className="btn btn-primary" onClick={restart}>
+                🔄 {gameOver ? "Jugar de Nuevo" : "Reiniciar"}
+              </button>
+              <button className="btn btn-danger" onClick={resetAll}>
+                🗑️ Borrar Todo
+              </button>
+            </div>
+
+            {/* Historial */}
+            <div className="history-section">
+              <button className="history-toggle" onClick={() => setShowH(s => !s)}>
+                {showHistory ? "▲" : "▼"} Historial ({history.length})
+              </button>
+              {showHistory && (
+                <div className="history-list">
+                  {history.length === 0
+                    ? <div style={{color:"rgba(255,255,255,.3)",fontSize:".8rem",textAlign:"center",padding:".5rem"}}>Sin partidas aún</div>
+                    : history.map(h => (
+                        <div key={h.id} className="history-item">
+                          <span>{h.winner === "draw" ? "🤝 Empate" : `${SYMBOLS[h.winner]} ${NAMES[h.winner]}`}</span>
+                          <span className="hi-time">{h.time}</span>
+                        </div>
+                      ))
+                  }
+                </div>
+              )}
+            </div>
+
+            <div className="footer">PROYECTO REACT · QUISQUEYA EDITION · 🇩🇴</div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+====================================================
+  EVIDENCIA DE HISTORIAL - TRES EN RAYA QUISQUEYA
+====================================================
+
+Estudiante  : Jeyson Andrés Santos De los Santos
+Proyecto    : Tres en Raya – Quisqueya Edition 🇩🇴
+Tecnología  : React.js 18
+Fecha       : 2025
+
+----------------------------------------------------
+DESCRIPCIÓN DEL PROYECTO
+----------------------------------------------------
+Juego interactivo de Tres en Raya desarrollado con
+React.js aplicando los conceptos de:
+  - useState (manejo de estado)
+  - useEffect (efectos secundarios / localStorage)
+  - Componentes funcionales
+  - Manejo de eventos en JSX
+
+----------------------------------------------------
+FUNCIONALIDADES IMPLEMENTADAS
+----------------------------------------------------
+[✔] Tablero 3x3 interactivo
+[✔] Turnos alternados X (Taíno ⚔️) y O (Caribe 🌴)
+[✔] Detección de ganador (8 combinaciones)
+[✔] Detección de empate
+[✔] Botón Reiniciar
+[✔] Botón Borrar Todo (reset de puntajes)
+[✔] Guardado con localStorage y useEffect
+[✔] Historial de partidas (últimas 20)
+[✔] Diseño con colores bandera RD (#002D72 / #CE1126)
+[✔] Mensajes en dominicano
+[✔] Animaciones CSS (pop-in, winner-glow, bounce)
+
+----------------------------------------------------
+TOQUE DOMINICANO 🇩🇴
+----------------------------------------------------
+- Jugadores: Taíno vs Caribe
+- Colores de la bandera dominicana
+- Franja decorativa azul-rojo-azul
+- Mensajes: "¡Ay, bendito! ¡wepa!" / "¡Fuego, fuego!"
+- "más difícil que el tráfico en el 27 de Febrero"
+- Subtítulo: "Quisqueya Edition"
+- Footer: "PROYECTO REACT · QUISQUEYA EDITION · 🇩🇴"
+
+----------------------------------------------------
+REGISTRO DE PARTIDAS (ejemplo)
+----------------------------------------------------
+El historial real se guarda automáticamente en el
+navegador mediante localStorage bajo la clave:
+  "rd_ttt_history"
+
+Formato de cada entrada:
+  { id, winner: "X"|"O"|"draw", time: "HH:MM" }
+
+Máximo 20 partidas almacenadas.
+
+----------------------------------------------------
+PUNTAJES (ejemplo)
+----------------------------------------------------
+Los puntajes se guardan automáticamente bajo:
+  "rd_ttt_scores"
+
+Formato: { X: number, O: number, ties: number }
+
+====================================================
+              ¡Quisqueya la bella! 🇩🇴
+====================================================
